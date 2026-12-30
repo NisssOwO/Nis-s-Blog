@@ -174,14 +174,13 @@ const config = {
   },
 
   // https://giscus.app/zh-CN
-  // 建好公开仓库并开启 Discussions 后，去 https://giscus.app/zh-CN 获取下面 4 项，
-  // 填入后把 enable 改为 true 即可启用留言和文章评论（在仓库 Watch -> Discussions 可收邮件提醒）
+  // 留言和文章评论（在仓库 Watch -> Custom -> Discussions 可收邮件提醒）
   giscus: {
-    enable: false,
-    repo: "", // 例如 "NisssOwO/my-blog"
-    repoId: "",
+    enable: true,
+    repo: "NisssOwO/Nis-s-Blog",
+    repoId: "R_kgDOWnp70w",
     category: "Announcements",
-    categoryId: "",
+    categoryId: "DIC_kwDOWnp7084DOwEp",
     mapping: "pathname",
     strict: 0,
     reactionsEnabled: 1,

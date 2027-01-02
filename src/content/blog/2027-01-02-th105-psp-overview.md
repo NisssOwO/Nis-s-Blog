@@ -53,10 +53,11 @@ flowchart LR
 ## 记录目录
 
 1. [开发记录：月金符掉帧排查与全角色软双精度处理](/Nis-s-Blog/blog/2027-01-02-th105-psp-perf-soft-double/)
-2. [开发记录：VC8 反编译代码的 ABI 与渲染问题](/Nis-s-Blog/blog/2027-01-02-th105-psp-abi-and-render-traps/)
-3. [开发记录：音频杂音、线程优先级与存档写盘卡顿](/Nis-s-Blog/blog/2027-01-02-th105-psp-audio-and-save-io/)
-4. [开发记录：跨端联机与转向 Ad-Hoc 的过程](/Nis-s-Blog/blog/2027-01-02-th105-psp-netplay-adhoc/)
-5. [开发记录：480×272 中文字库、舞台与 UI 适配](/Nis-s-Blog/blog/2027-01-02-th105-psp-ui-font-visuals/)
+2. [开发记录：天气纹理缓存的 H2 混合淘汰策略](/Nis-s-Blog/blog/2027-01-02-th105-psp-weather-cache-h2/)
+3. [开发记录：VC8 反编译代码的 ABI 与渲染问题](/Nis-s-Blog/blog/2027-01-02-th105-psp-abi-and-render-traps/)
+4. [开发记录：音频杂音、线程优先级与存档写盘卡顿](/Nis-s-Blog/blog/2027-01-02-th105-psp-audio-and-save-io/)
+5. [开发记录：跨端联机与转向 Ad-Hoc 的过程](/Nis-s-Blog/blog/2027-01-02-th105-psp-netplay-adhoc/)
+6. [开发记录：480×272 中文字库、舞台与 UI 适配](/Nis-s-Blog/blog/2027-01-02-th105-psp-ui-font-visuals/)
 
 ---
 

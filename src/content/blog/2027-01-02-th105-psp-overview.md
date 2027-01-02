@@ -1,7 +1,7 @@
 ---
-title: '把《东方绯想天》原生移植到 PSP-3000：架构、现状与踩坑导航'
-description: '把 2008 年的 PC 格斗游戏《东方绯想天》原生编译运行在 333MHz、32MB 可用内存的 PSP-3000 上：整体架构、功能进度与踩坑系列总目录。'
-excerpt: '不靠模拟器，把 2008 年 PC 格斗游戏《东方绯想天》原生编译并运行在 PSP-3000 上。这篇总览整理了整体技术架构、15 全角色与各模式完成度，以及后续所有踩坑专题的传送门。'
+title: '东方绯想天 PSP-3000 原生移植：项目记录'
+description: '记录把《东方绯想天》原生编译到 PSP-3000 的当前进度、整体结构与问题排查目录。'
+excerpt: '记录把《东方绯想天》原生编译到 PSP-3000 的当前进度、整体结构，以及按模块整理的开发与踩坑记录。'
 pubDate: '2027-01-02'
 categories: ['项目']
 tags: ['东方绯想天', 'PSP移植', '项目总览']
@@ -10,69 +10,63 @@ toc: true
 comment: true
 ---
 
-> **民间免费同人移植，仅供学习与交流。** 原作版权归属上海爱丽丝幻乐团 / 黄昏边境。获取无需关注、三连或私信，严禁倒卖、商用及搬运起号。
+## 基本情况
+
+把 2008 年的 PC 游戏《东方绯想天》（Touhou 10.5 SWR）的上游反编译代码，用 **MIPS GCC 15.2.0** 交叉编译成 PSP 原生 `EBOOT.PBP`（以及给 PPSSPP 用的 `.iso`），直接跑在 PSP-3000 的 333MHz MIPS32 CPU、32MB 可用内存和 2MB EDRAM 上，不走模拟器。
 
 ---
 
-## 这是什么项目？
-
-这不是在 PSP 上套一层 PC 模拟器——那是根本跑不动的。
-
-这是一个 **PSP-3000 原生移植项目**：把 2008 年的 PC 格斗游戏《东方绯想天》（Touhou 10.5 SWR）上游反编译逻辑，用 **MIPS GCC 15.2.0** 直接交叉编译成 PSP 原生 `EBOOT.PBP`（以及可供手机 / PC PPSSPP 直连使用的 `.iso`），再配合自研的 PSP 平台桥接层，直接运行在 PSP-3000 的 **333MHz MIPS32 CPU、32MB 可用内存与 2MB EDRAM** 上。
-
----
-
-## 整体技术架构
-
-整个构建流水线坚持「**上游源码只读、平台适配隔离、构建期硬闸门拦截**」三个原则：
+## 构建与运行结构
 
 ```mermaid
 flowchart LR
-  A["upstream/th105 (只读源码)"] --> B["th105_port_prep.py (预处理/布局对齐/软双精度降级)"]
-  B --> C["MIPS GCC 15.2.0 (394 编译单元)"]
-  D["th105_psp (D3D9→GU / 音频 / 存档 / 联机)"] --> C
-  C --> E["构建期硬闸门 (ABI 弱尾跳 / 软双精度 / div64)"]
-  E --> F["EBOOT.PBP & UMD .iso"]
+  A["upstream/th105 (只读)"] --> B["th105_port_prep.py"]
+  B --> C["MIPS GCC 15.2.0 (394 单元)"]
+  D["th105_psp (GE / 音频 / 存档 / 联机)"] --> C
+  C --> E["ABI / 软双精度 / div64 检查"]
+  E --> F["EBOOT.PBP / .iso"]
 ```
 
-- **预处理层（`tools/th105_port_prep.py`）**：保持上游源码干净不动，在staging 目录完成 VC8 容器尺寸对齐、x86 全局地址映射，以及全 15 角色的词法级软双精度降级。
-- **渲染桥（`psp_d3d9_gu`）**：把 D3D9 2D 绘制翻译成 PSP 硬件 GE（`GU_SPRITES`、`GU_PSM_5650` + 4×4 Bayer 抖动、`GU_ALPHA_TEST`、CLUT 环缓冲）。
-- **音频引擎（`psp_audio_dsound`）**：44.1kHz 立体声流式解码 BGM（`stb_vorbis` + `.sfl` 无缝循环）+ 16 路固定点 `.cv3` 音效混音 + 32 位软限幅，线程稳态优先级 `0x18`。
-- **联机层（`INetTransport`）**：基于 Input-Delay 锁步，支持 UDP 局域网与 Ad-Hoc（`10810/10811` 非特权端口，兼容安卓非 root PPSSPP）。
-- **自动化验证**：1,089 项主机单测 + 真实 ELF ABI 审计 + 12,162 项资源包校验 + 双 `PPSSPPHeadless` 实弹回归。
+- **上游源码**：`upstream/th105/` 保持只读；容器布局对齐、全局地址映射和软双精度降级都在 `tools/th105_port_prep.py` 预处理阶段完成。
+- **渲染**：`psp_d3d9_gu` 把 D3D9 2D 绘制转成 PSP GE 指令（`GU_SPRITES`、`GU_PSM_5650` + 4×4 Bayer 抖动、`GU_ALPHA_TEST`、CLUT 环缓冲）。
+- **音频**：`psp_audio_dsound` 用 `stb_vorbis` 流式解 44.1kHz OGG + `.sfl` 循环，配 16 路固定点 `.cv3` 混音和 32 位软限幅，线程稳态优先级 `0x18`。
+- **联机**：`INetTransport` 抽象 + Input-Delay 锁步，支持局域网 UDP 和 Ad-Hoc（端口 `10810/10811`）。
+- **验证**：1,089 项主机单测、真实 ELF ABI 检查、12,162 项资源包校验，加双 `PPSSPPHeadless` 回归。
 
 ---
 
-## 当前完成度速览（截至 2027-01-02）
+## 当前进度（2027-01-02）
 
-| 模块 | 当前状态 | 备注 |
+| 模块 | 状态 | 说明 |
 | :--- | :---: | :--- |
-| **15 名可玩角色** | ✅ 已完成 | 全员实机验收通过，软双精度重定位 `8,713 → 0` |
-| **Story / Arcade / VS / Practice** | ✅ 已完成 | 含原生 OP、ED、StaffRoll、剧情对话快进、续关与结算 |
-| **Result / 单符卡练习** | ✅ 已完成 | TLV-9 战绩持久化、全符卡解锁彩蛋开关、L/R 切卡组 |
-| **Replay 录像系统** | ✅ 已完成 | VS COM / VS 2P 确定性录制与回放（Story 回放待排期） |
-| **Music Room** | ✅ 已完成 | 主菜单独立入口 + 选舞台全 20 首真实战斗 BGM 切换 |
-| **跨平台联机（VS NETWORK）** | ✅ 可用 | Ad-Hoc + Infrastructure UDP，顺滑锁步 v2；二期信标待做 |
-| **中文字库与 UI** | ✅ 已完成 | 雅黑 PBF4 五向描边、21 条索尼 PS 按键贴图、开机声明页 |
-| **工程质量闸门** | ✅ 全绿 | 394/394 构建、ABI 0/0、12,162 包校验、1,089/1,089 单测 |
+| 15 名角色 | 已完成 | 全员实机通过，软双精度重定位 `8,713 → 0` |
+| Story / Arcade / VS / Practice | 已完成 | 含 OP / ED / StaffRoll、剧情快进、续关与结算 |
+| Result / 单符卡练习 | 已完成 | TLV-9 战绩保存、全符卡解锁开关、L/R 切卡组 |
+| Replay 录像 | 已完成 | 支持 VS COM / VS 2P 录制与回放 |
+| Music Room | 已完成 | 主菜单独立入口，选舞台支持 20 首战斗 BGM 切换 |
+| 跨端联机（VS NETWORK） | 可用 | UDP + Ad-Hoc，锁步 v2 |
+| 中文字库与 UI | 已完成 | 雅黑 PBF4 五向描边、21 条索尼按键贴图、开机声明页 |
+| 构建与测试 | 通过 | 394/394 编译、ABI 0/0、12,162 包校验、1,089/1,089 单测 |
 
 ---
 
-## 踩坑与技术专题传送门
+## 记录目录
 
-为了不写成让人划走的流水账，所有开发记录按主题拆成「破案五段式」专题持续更新：
-
-1. **性能优化篇**：[把月金符从 15 帧救回来：4 秒 IO 阻塞、RGB565 抖动与 8,713 处软双精度清零](/Nis-s-Blog/blog/2027-01-02-th105-psp-perf-soft-double/)
-2. **ABI 与反编译陷阱篇**：[在 PSP 上跑 VC8 反编译代码：`$a0` 错位、拖尾白方块与混合态失步](/Nis-s-Blog/blog/2027-01-02-th105-psp-abi-and-render-traps/)
-3. **音频与存储排雷篇**：[为什么受击音效发「扎」、保存会「喳喳」响？PSP 音频与同步 IO 排雷](/Nis-s-Blog/blog/2027-01-02-th105-psp-audio-and-save-io/)
-4. **跨平台联机与 Ad-Hoc 篇**：[给 2008 年的老格斗加上跨端联机：为什么放弃 PSP Wi-Fi 转战 Ad-Hoc](/Nis-s-Blog/blog/2027-01-02-th105-psp-netplay-adhoc/)
-5. **小屏视觉与中文字库篇**：[在 480×272 小屏上还原东方味：描边字库、索尼按键与白玉楼 84% 冷雪](/Nis-s-Blog/blog/2027-01-02-th105-psp-ui-font-visuals/)
+1. [开发记录：月金符掉帧排查与全角色软双精度处理](/Nis-s-Blog/blog/2027-01-02-th105-psp-perf-soft-double/)
+2. [开发记录：VC8 反编译代码的 ABI 与渲染问题](/Nis-s-Blog/blog/2027-01-02-th105-psp-abi-and-render-traps/)
+3. [开发记录：音频杂音、线程优先级与存档写盘卡顿](/Nis-s-Blog/blog/2027-01-02-th105-psp-audio-and-save-io/)
+4. [开发记录：跨端联机与转向 Ad-Hoc 的过程](/Nis-s-Blog/blog/2027-01-02-th105-psp-netplay-adhoc/)
+5. [开发记录：480×272 中文字库、舞台与 UI 适配](/Nis-s-Blog/blog/2027-01-02-th105-psp-ui-font-visuals/)
 
 ---
 
-## 后续路线
+## 后续待办
 
-- **近期**：Ad-Hoc 房主信标与稳定房间列表（`NET-EXP-2`）、统一 `ms0:/PSP/GAME/TH105PSP/` 绝对路径（`ISO-PATH-1`）、以及打包新一轮 ISO 供真机/手机综合复测。
-- **远期**：Story 模式完整回放录制与解码、以及硬件 Stencil 裁切（隙间/列车）安全重评估。
+- Ad-Hoc 房主 `T5NB` 信标与房间列表（`NET-EXP-2`）
+- 历史 IP 与回放路径统一到 `ms0:/PSP/GAME/TH105PSP/`（`ISO-PATH-1`）
+- 重打 ISO 并在 PSP-3000 上复测最近几批优化
+- Story 模式完整回放录制与解码（`ISS-23`）
 
-如果你也在折腾老掌机原生移植、逆向或者东方同人，欢迎去 [留言板](/Nis-s-Blog/guestbook) 交流。
+---
+
+民间免费同人移植，仅供学习与交流；原作版权归属上海爱丽丝幻乐团 / 黄昏边境。

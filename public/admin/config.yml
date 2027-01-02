@@ -1,0 +1,111 @@
+backend:
+  name: github
+  repo: NisssOwO/Nis-s-Blog
+  branch: main
+
+site_url: https://nisssowo.github.io/Nis-s-Blog/
+display_url: https://nisssowo.github.io/Nis-s-Blog/
+
+media_folder: public/images/uploads
+public_folder: /Nis-s-Blog/images/uploads
+
+collections:
+  - name: blog
+    label: 文章 / 日志 / 杂谈
+    label_singular: 帖子
+    folder: src/content/blog
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} · {{pubDate}}"
+    sortable_fields: ["pubDate", "title"]
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - {
+          label: "一句话简介",
+          name: "description",
+          widget: "string",
+          hint: "用于搜索和页面描述",
+        }
+      - {
+          label: "卡片摘要（可选）",
+          name: "excerpt",
+          widget: "string",
+          required: false,
+          hint: "填纯文字，首页卡片会更干净",
+        }
+      - {
+          label: "发布日期",
+          name: "pubDate",
+          widget: "datetime",
+          format: "YYYY-MM-DD",
+          date_format: "YYYY-MM-DD",
+          time_format: false,
+        }
+      - {
+          label: "更新日期（可选）",
+          name: "updatedDate",
+          widget: "datetime",
+          format: "YYYY-MM-DD",
+          date_format: "YYYY-MM-DD",
+          time_format: false,
+          required: false,
+        }
+      - {
+          label: "分类",
+          name: "categories",
+          widget: "select",
+          multiple: true,
+          options: ["杂谈", "日志", "项目"],
+          default: ["杂谈"],
+        }
+      - {
+          label: "标签（可选）",
+          name: "tags",
+          widget: "list",
+          required: false,
+          hint: "输入后按回车添加",
+        }
+      - {
+          label: "封面图（可选）",
+          name: "cover",
+          widget: "image",
+          required: false,
+        }
+      - {
+          label: "置顶",
+          name: "sticky",
+          widget: "boolean",
+          default: false,
+          required: false,
+        }
+      - { label: "正文", name: "body", widget: "markdown" }
+
+  - name: pages
+    label: 固定页面
+    files:
+      - name: projects
+        label: 项目清单
+        file: src/pages/projects.mdx
+        format: yaml-frontmatter
+        fields:
+          - { label: "标题", name: "title", widget: "string" }
+          - { label: "简介", name: "description", widget: "string" }
+          - { label: "正文", name: "body", widget: "markdown" }
+      - name: guestbook
+        label: 留言板说明
+        file: src/pages/guestbook.mdx
+        format: yaml-frontmatter
+        fields:
+          - { label: "标题", name: "title", widget: "string" }
+          - { label: "简介", name: "description", widget: "string" }
+          - { label: "正文", name: "body", widget: "markdown" }
+      - name: about
+        label: 关于我
+        file: src/pages/about.mdx
+        format: yaml-frontmatter
+        fields:
+          - { label: "标题", name: "title", widget: "string" }
+          - { label: "简介", name: "description", widget: "string" }
+          - { label: "正文", name: "body", widget: "markdown" }

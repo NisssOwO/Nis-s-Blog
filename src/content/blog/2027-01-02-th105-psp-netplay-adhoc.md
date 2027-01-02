@@ -52,7 +52,8 @@ comment: true
 
 ---
 
-## 5. 后续计划
+## 5. 信标房间列表与 ISO 绝对路径（`NET-EXP-2` / `ISO-PATH-1`）
 
-- `NET-EXP-2`：Ad-Hoc 房主 `T5NB` 信标与稳定房间列表。
-- `ISO-PATH-1`：`net_last_ip.txt` 与回放目录统一到 `ms0:/PSP/GAME/TH105PSP/` 绝对路径，确保 `.iso` 启动读写一致。
+- **Ad-Hoc `T5NB` 信标**：房主等待期间每 500 ms 广播 26B `T5NB` 信标（`kNetDiscoveryPort = 10802`），客户端维护 8 房间 / 3s TTL 稳定列表（8 字节端点去重，兼容旧 `TH105RM` 对端）。
+- **路径统一**：`net_last_ip.txt` 与回放保存/列表全部统一至 `ms0:/PSP/GAME/TH105PSP/`（自动建目录），`CFileList::go_parent_directory()` 增加根目录守卫，确保 UMD `.iso` 启动读写一致。
+- **验证**：双 `PPSSPPHeadless`（`PortOffset=0 / 10000`）16:9 / 4:3 与 `1,091/1,091` 单测通过。

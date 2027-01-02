@@ -57,3 +57,11 @@ comment: true
 - **Ad-Hoc `T5NB` 信标**：房主等待期间每 500 ms 广播 26B `T5NB` 信标（`kNetDiscoveryPort = 10802`），客户端维护 8 房间 / 3s TTL 稳定列表（8 字节端点去重，兼容旧 `TH105RM` 对端）。
 - **路径统一**：`net_last_ip.txt` 与回放保存/列表全部统一至 `ms0:/PSP/GAME/TH105PSP/`（自动建目录），`CFileList::go_parent_directory()` 增加根目录守卫，确保 UMD `.iso` 启动读写一致。
 - **验证**：双 `PPSSPPHeadless`（`PortOffset=0 / 10000`）16:9 / 4:3 与 `1,091/1,091` 单测通过。
+
+---
+
+## 6. 联机菜单原版化视觉（`POLISH-1`）
+
+- 移除 `psp_net_menu.cpp` 原先的不透明纯色遮罩，改用默认 `ScopedAspect43Clip` 透出底层动态标题背景并裁出 4:3 纯黑对称边。
+- 复用 `th105_sys.tpak` 既有 `data/menu/menuback.dat` 上下羊皮纸条（`draw_profile_overlay(0xff)`），关闭菜单时对称调用 `psp_profile_overlay_release()`，0 KB 显存泄漏、零 `.tpak` 与字库改动。
+- 统一暖金/乳白配色、渐变紫条高亮与边框卡片，16:9 / 4:3 各子页（模式选择、Ad-Hoc 主页、房间列表、UDP 主页）实拍通过。

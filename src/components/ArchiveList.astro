@@ -3,6 +3,7 @@ import type { Page } from "astro";
 import { type CollectionEntry } from "astro:content";
 
 import { urlFor } from "../utils/urlFor";
+import { formatArchiveDate, getDateYear } from "../utils/formatDate";
 
 type Props = {
   page: Page<CollectionEntry<"blog">>;
@@ -14,7 +15,7 @@ const posts = page.data;
 // group by year
 const postsByYear: Map<number, CollectionEntry<"blog">[]> = new Map();
 posts.forEach((post) => {
-  const year = post.data.pubDate.getFullYear();
+  const year = getDateYear(post.data.pubDate);
   if (postsByYear.has(year)) {
     postsByYear.get(year)!.push(post);
   } else {
@@ -41,7 +42,7 @@ posts.forEach((post) => {
                       datetime={post.data.pubDate.toISOString()}
                       itemprop="datePublished"
                     >
-                      {post.data.pubDate.getMonth() + 1}-{String(post.data.pubDate.getDate()).padStart(2, '0')}
+                      {formatArchiveDate(post.data.pubDate)}
                     </time>
                   </a>
                 </div>
@@ -151,6 +152,8 @@ posts.forEach((post) => {
   .dt-published {
     color: var(--grey-9);
     margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .archive-article-title {

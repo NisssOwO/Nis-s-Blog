@@ -1,7 +1,7 @@
 import type { PaginateFunction } from "astro";
 import type { CollectionEntry } from "astro:content";
 
-import { getPosts } from "./posts";
+import { comparePostsByDateDesc, getPosts } from "./posts";
 import { urlFor } from "./urlFor";
 
 export type TaxonomyKind = "categories" | "tags";
@@ -41,9 +41,7 @@ export async function buildTaxonomyPaths(
   const paramKey = kind === "categories" ? "category" : "tag";
 
   return [...grouped.entries()].flatMap(([name, entries]) => {
-    entries.sort(
-      (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-    );
+    entries.sort(comparePostsByDateDesc);
     return paginate(entries, {
       params: { [paramKey]: name },
       props: { [kind]: names },

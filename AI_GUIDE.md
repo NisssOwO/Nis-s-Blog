@@ -45,7 +45,7 @@
 title: '标题'
 description: '一句话简介（用于 SEO 和列表描述）'
 excerpt: '纯文字卡片摘要（务必填，避免首页卡片露出 ** 或 ` 等 Markdown 符号）'
-pubDate: '2027-01-02'
+pubDate: '2027-01-02 14:20' # 无时区后缀时默认按北京时间（UTC+8）解析
 categories: ['日志']
 tags: ['进度', '踩坑']
 # 以下均为可选字段：

@@ -39,17 +39,17 @@ collections:
           label: "发布日期",
           name: "pubDate",
           widget: "datetime",
-          format: "YYYY-MM-DD",
+          format: "YYYY-MM-DD HH:mm",
           date_format: "YYYY-MM-DD",
-          time_format: false,
+          time_format: "HH:mm",
         }
       - {
           label: "更新日期（可选）",
           name: "updatedDate",
           widget: "datetime",
-          format: "YYYY-MM-DD",
+          format: "YYYY-MM-DD HH:mm",
           date_format: "YYYY-MM-DD",
-          time_format: false,
+          time_format: "HH:mm",
           required: false,
         }
       - {

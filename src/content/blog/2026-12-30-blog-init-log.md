@@ -2,7 +2,7 @@
 title: '建站日志 #1：搭起 Nisの神秘仓库'
 description: '记录第一天把 Astro + Reimu 博客跑起来的过程和待办事项。'
 excerpt: '记录第一天把 Astro + Reimu 博客跑起来的过程和待办事项。'
-pubDate: '2026-12-30'
+pubDate: '2026-12-30 19:11'
 categories: ['日志']
 tags: ['进度', '建站']
 ---

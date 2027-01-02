@@ -2,7 +2,7 @@
 title: '开发记录：VC8 反编译代码的 ABI 与渲染问题'
 description: '记录在 PSP MIPS 上运行 VC8 反编译代码遇到的几个底层问题：成员函数弱尾跳、拖尾队列方向错误、混合模式缓存失步与编译选项。'
 excerpt: '记录在 PSP MIPS 上运行 VC8 反编译代码遇到的底层问题：成员函数弱尾跳导致 $a0 错位、拖尾 push_back 叠成白方块、混合模式缓存失步以及编译选项约束。'
-pubDate: '2027-01-02'
+pubDate: '2027-01-02 11:31'
 categories: ['日志']
 tags: ['东方绯想天', 'PSP移植', '逆向与ABI', '踩坑']
 toc: true

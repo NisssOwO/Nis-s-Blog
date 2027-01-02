@@ -99,7 +99,7 @@ async function main() {
 title: ${yamlQuote(title)}
 description: ${yamlQuote(desc)}
 excerpt: ${yamlQuote(desc)}
-pubDate: ${yamlQuote(dateStr)}
+pubDate: ${yamlQuote(displayTime)}
 categories: [${yamlQuote(category)}]
 tags: ${tagsLine}
 ---

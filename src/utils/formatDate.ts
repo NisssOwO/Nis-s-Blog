@@ -1,7 +1,28 @@
+const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+const toBeijingDate = (date: Date) => new Date(date.getTime() + BEIJING_OFFSET_MS);
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+export const getDateYear = (date: Date): number => toBeijingDate(date).getUTCFullYear();
+
 export const formatDate = (date: Date | undefined) => {
   if (!date) return "";
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const bj = toBeijingDate(date);
+  const year = bj.getUTCFullYear();
+  const month = pad2(bj.getUTCMonth() + 1);
+  const day = pad2(bj.getUTCDate());
+  const hour = pad2(bj.getUTCHours());
+  const minute = pad2(bj.getUTCMinutes());
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+};
+
+export const formatArchiveDate = (date: Date | undefined) => {
+  if (!date) return "";
+  const bj = toBeijingDate(date);
+  const month = pad2(bj.getUTCMonth() + 1);
+  const day = pad2(bj.getUTCDate());
+  const hour = pad2(bj.getUTCHours());
+  const minute = pad2(bj.getUTCMinutes());
+  return `${month}-${day} ${hour}:${minute}`;
 };

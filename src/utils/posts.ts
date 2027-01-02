@@ -31,12 +31,16 @@ export function getPosts(): Promise<BlogPost[]> {
   return postsPromise.then((posts) => [...posts]);
 }
 
+export function comparePostsByDateDesc(a: BlogPost, b: BlogPost): number {
+  const diff = b.data.pubDate.getTime() - a.data.pubDate.getTime();
+  if (diff !== 0) return diff;
+  return b.id.localeCompare(a.id);
+}
+
 export async function getSortedPosts(): Promise<BlogPost[]> {
   if (!sortedPostsPromise) {
     sortedPostsPromise = getPosts().then((posts) =>
-      posts.sort(
-        (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-      )
+      posts.sort(comparePostsByDateDesc)
     );
   }
   return [...(await sortedPostsPromise)];

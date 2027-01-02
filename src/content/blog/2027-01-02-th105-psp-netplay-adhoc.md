@@ -2,7 +2,7 @@
 title: '开发记录：跨端联机与转向 Ad-Hoc 的过程'
 description: '记录联机方案选型、PSP Wi-Fi 实测丢包与转向 Ad-Hoc、安卓端口限制以及锁步 v2 调优数据。'
 excerpt: '记录联机采用 Input-Delay 锁步的原因、PSP 802.11b Wi-Fi 实测丢包后转向 Ad-Hoc 的过程、安卓端口限制修复以及锁步 v2 实测数据。'
-pubDate: '2027-01-02'
+pubDate: '2027-01-02 13:50'
 categories: ['日志']
 tags: ['东方绯想天', 'PSP移植', '联机', '踩坑']
 toc: true

@@ -2,6 +2,19 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+function parseDateCN(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const s = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return new Date(`${s}T00:00:00+08:00`);
+  }
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?$/.exec(s);
+  if (m) {
+    return new Date(`${m[1]}T${m[2]}:${m[3] ?? "00"}+08:00`);
+  }
+  return value;
+}
+
 const blog = defineCollection({
   loader: glob({
     pattern: '**/[^_]*.{md,mdx}',
@@ -13,8 +26,8 @@ const blog = defineCollection({
     keywords: z.union([z.string(), z.array(z.string())]).optional(),
     tags: z.array(z.string()).optional(),
     categories: z.array(z.string()).optional(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
+    pubDate: z.preprocess(parseDateCN, z.date()),
+    updatedDate: z.preprocess(parseDateCN, z.date()).optional(),
     cover: z.string().optional(),
     excerpt: z.string().optional(),
     comment: z.boolean().optional(),
